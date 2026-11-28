@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TILATA GPS TRACKER PRO</title>
+<meta name="theme-color" content="#0a1929">
+<link rel="manifest" href="data:application/json,{%22name%22:%22TILATA%20GPS%22,%22short_name%22:%22TILATA%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%230a1929%22,%22theme_color%22:%22%230a1929%22}">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a1929;--card:#112240;--card2:#1a2f4a;
+  --accent:#00d4ff;--accent2:#00ff9d;--danger:#ff4757;--warn:#ffa502;
+  --text:#e6f1ff;--muted:#8892b0;--border:#233554;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  padding:16px;padding-bottom:80px;
+  background-image:radial-gradient(circle at 20% 0%,rgba(0,212,255,.08),transparent 50%),radial-gradient(circle at 80% 100%,rgba(0,255,157,.06),transparent 50%);
+}
+.header{text-align:center;padding:20px 0 24px}
+.logo{
+  font-size:28px;font-weight:800;letter-spacing:1px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  display:inline-block;
+}
+.subtitle{color:var(--muted);font-size:12px;letter-spacing:3px;margin-top:4px;text-transform:uppercase}
+.pulse{display:inline-block;width:8px;height:8px;background:var(--accent2);border-radius:50%;margin-left:8px;animation:pulse 1.5s infinite;vertical-align:middle}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,157,.6)}50%{opacity:.6;box-shadow:0 0 0 8px rgba(0,255,157,0)}}
+
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:18px;margin-bottom:14px;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);
+}
+.card-title{
+  font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;
+  letter-spacing:1.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.card-title::before{content:'';width:4px;height:16px;background:linear-gradient(var(--accent),var(--accent2));border-radius:2px}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.field input{
+  width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);font-size:15px;outline:none;transition:.2s;
+}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,.15)}
+
+.btn{
+  width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:700;
+  cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:inherit;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#0099cc);color:#001a26}
+.btn-success{background:linear-gradient(135deg,var(--accent2),#00b36e);color:#002a19}
+.btn-danger{background:linear-gradient(135deg,var(--danger),#cc2233);color:#fff}
+.btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{padding:10px 14px;font-size:13px;width:auto}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.status-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+}
+.status-ok{background:rgba(0,255,157,.15);color:var(--accent2);border:1px solid rgba(0,255,157,.3)}
+.status-wait{background:rgba(255,165,2,.15);color:var(--warn);border:1px solid rgba(255,165,2,.3)}
+.status-err{background:rgba(255,71,87,.15);color:var(--danger);border:1px solid rgba(255,71,87,.3)}
+
+.coord-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--border);font-size:14px}
+.coord-row:last-child{border:none}
+.coord-row span:first-child{color:var(--muted);font-size:12px}
+.coord-row span:last-child{font-family:'SF Mono',Consolas,monospace;font-weight:600;color:var(--accent)}
+
+#mapFrame{width:100%;height:280px;border:none;border-radius:12px;background:var(--bg)}
+.map-tabs{display:flex;gap:8px;margin-bottom:10px}
+.map-tab{
+  flex:1;padding:10px;background:var(--card2);border:1px solid var(--border);border-radius:10px;
+  color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;transition:.2s;font-family:inherit;
+}
+.map-tab.active{background:linear-gradient(135deg,var(--accent),#0099cc);color:#001a26;border-color:transparent}
+
+.code-display{
+  background:var(--bg);border:2px dashed var(--accent);border-radius:12px;
+  padding:16px;text-align:center;font-family:'SF Mono',Consolas,monospace;
+  font-size:26px;font-weight:800;letter-spacing:6px;color:var(--accent);margin:12px 0;
+  cursor:pointer;user-select:all;
+}
+.hint{font-size:12px;color:var(--muted);line-height:1.6}
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);
+  background:var(--card2);color:var(--text);padding:14px 22px;border-radius:12px;
+  font-size:14px;font-weight:600;z-index:9999;transition:.3s;opacity:0;
+  border:1px solid var(--accent);box-shadow:0 8px 30px rgba(0,212,255,.3);
+  max-width:90vw;text-align:center;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.ok{border-color:var(--accent2);box-shadow:0 8px 30px rgba(0,255,157,.3)}
+.toast.err{border-color:var(--danger);box-shadow:0 8px 30px rgba(255,71,87,.3)}
+
+.hidden{display:none!important}
+.peer-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.peer-name{font-weight:700;color:var(--accent2);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.peer-name small{color:var(--muted);font-weight:400;font-size:11px}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 0;letter-spacing:1px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">TILATA GPS</div>
+  <div class="subtitle">TRACKER PRO <span class="pulse"></span></div>
+</div>
+
+<!-- ПРОФИЛЬ -->
+<div class="card">
+  <div class="card-title">Менин профилим</div>
+  <div class="field">
+    <label>Аты-жөнү</label>
+    <input type="text" id="myName" placeholder="Мисалы: Асан Асанов" autocomplete="name">
+  </div>
+  <div class="field">
+    <label>Телефон номери</label>
+    <input type="tel" id="myPhone" placeholder="+996 700 000 000" autocomplete="tel">
+  </div>
+  <button class="btn btn-primary" id="saveProfileBtn">💾 Профилди сактоо</button>
+</div>
+
+<!-- GPS -->
+<div class="card">
+  <div class="card-title">
+    Менин жайгашкан жерим
+    <span id="gpsStatus" class="status-badge status-wait" style="margin-left:auto">КҮТҮҮ</span>
+  </div>
+  <div class="coord-row"><span>Кеңдик</span><span id="latOut">—</span></div>
+  <div class="coord-row"><span>Узундук</span><span id="lngOut">—</span></div>
+  <div class="coord-row"><span>Тактык</span><span id="accOut">—</span></div>
+  <div class="coord-row"><span>Жаңыртылды</span><span id="timeOut">—</span></div>
+  <div class="grid2" style="margin-top:14px">
+    <button class="btn btn-success" id="startGpsBtn">📍 Баштоо</button>
+    <button class="btn btn-danger" id="stopGpsBtn" disabled>⏹ Токтотуу</button>
+  </div>
+</div>
+
+<!-- КАРТА -->
+<div class="card">
+  <div class="card-title">Карта</div>
+  <div class="map-tabs">
+    <button class="map-tab active" data-map="google">Google Maps</button>
+    <button class="map-tab" data-map="2gis">2GIS</button>
+  </div>
+  <iframe id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <div class="grid2" style="margin-top:10px">
+    <button class="btn btn-ghost btn-sm" id="openGoogle">🗺 Google</button>
+    <button class="btn btn-ghost btn-sm" id="open2gis">🗺 2GIS</button>
+  </div>
+</div>
+
+<!-- КОД БӨЛҮШҮҮ -->
+<div class="card">
+  <div class="card-title">Чакыруу коду менен кошулуу</div>
+  <div class="hint">Досуңуз менен GPS бөлүшүү үчүн төмөнкү кодду бөлүшүңүз. Ал кодду киргизип сизге кошулат.</div>
+  <div class="code-display" id="myCode" title="Көчүрүү үчүн басыңыз">— — — —</div>
+  <div class="grid2">
+    <button class="btn btn-ghost btn-sm" id="genCodeBtn">🔄 Жаңы код</button>
+    <button class="btn btn-ghost btn-sm" id="copyCodeBtn">📋 Көчүрүү</button>
+  </div>
+  <div class="field" style="margin-top:14px">
+    <label>Достун кодун киргизүү</label>
+    <input type="text" id="peerCode" placeholder="Мисалы: A1B2-C3D4" maxlength="9" style="text-transform:uppercase;letter-spacing:2px;font-weight:700">
+  </div>
+  <button class="btn btn-primary" id="joinBtn">🔗 Кошулуу</button>
+  <div id="peerList" style="margin-top:14px"></div>
+</div>
+
+<div class="footer">
+  TILATA GPS TRACKER PRO v1.0<br>
+  Firebase'siz локалдык режим • GPS уруксаты керек
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========== УТИЛИТАЛАР ========== */
+const $ = id => document.getElementById(id);
+let toastTimer;
+function toast(msg, type=''){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.className = 'toast ' + type, 3000);
+}
+function saveLS(k,v){ try{localStorage.setItem('tilata_'+k, JSON.stringify(v))}catch(e){} }
+function loadLS(k,d){ try{const v=localStorage.getItem('tilata_'+k); return v?JSON.parse(v):d}catch(e){return d} }
+
+/* ========== ПРОФИЛЬ ========== */
+let profile = loadLS('profile', {name:'', phone:''});
+$('myName').value = profile.name;
+$('myPhone').value = profile.phone;
+
+$('saveProfileBtn').onclick = () => {
+  profile.name = $('myName').value.trim();
+  profile.phone = $('myPhone').value.trim();
+  if(!profile.name){ toast('Атыңызды жазыңыз','err'); return; }
+  saveLS('profile', profile);
+  toast('Профиль сакталды ✓','ok');
+};
+
+/* ========== GPS ========== */
+let watchId = null;
+let currentPos = null;
+let gpsActive = false;
+
+function setGpsStatus(txt, cls){
+  const el = $('gpsStatus');
+  el.textContent = txt;
+  el.className = 'status-badge ' + cls;
+}
+
+function updateMap(lat, lng){
+  const mapType = document.querySelector('.map-tab.active').dataset.map;
+  if(mapType === 'google'){
+    $('mapFrame').src = `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+  } else {
+    // 2GIS embed (негизинен OSM fallback колдонулат)
+    $('mapFrame').src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng-0.01},${lat-0.01},${lng+0.01},${lat+0.01}&layer=mapnik&marker=${lat},${lng}`;
+  }
+}
+
+function onPos(pos){
+  const {latitude:lat, longitude:lng, accuracy:acc} = pos.coords;
+  currentPos = {lat, lng, acc, ts:Date.now()};
+  $('latOut').textContent = lat.toFixed(6);
+  $('lngOut').textContent = lng.toFixed(6);
+  $('accOut').textContent = '±' + Math.round(acc) + ' м';
+  $('timeOut').textContent = new Date().toLocaleTimeString('ky-KG');
+  setGpsStatus('АКТИВДҮҮ','status-ok');
+  updateMap(lat, lng);
+  saveLS('lastPos', currentPos);
+}
+
+function onErr(err){
+  let msg = 'GPS катасы';
+  if(err.code === 1) msg = 'GPS уруксаты берилген жок';
+  else if(err.code === 2) msg = 'GPS сигналы жок';
+  else if(err.code === 3) msg = 'GPS убакыт өттү';
+  setGpsStatus('КАТА','status-err');
+  toast(msg,'err');
+}
+
+$('startGpsBtn').onclick = () => {
+  if(!navigator.geolocation){ toast('Браузер GPS колдобойт','err'); return; }
+  if(gpsActive) return;
+  watchId = navigator.geolocation.watchPosition(onPos, onErr, {
+    enableHighAccuracy: true, timeout: 15000, maximumAge: 5000
+  });
+  gpsActive = true;
+  $('startGpsBtn').disabled = true;
+  $('stopGpsBtn').disabled = false;
+  setGpsStatus('ИЗДӨӨ...','status-wait');
+  toast('GPS издөө башталды','ok');
+};
+
+$('stopGpsBtn').onclick = () => {
+  if(watchId !== null){ navigator.geolocation.clearWatch(watchId); watchId = null; }
+  gpsActive = false;
+  $('startGpsBtn').disabled = false;
+  $('stopGpsBtn').disabled = true;
+  setGpsStatus('ТОКТОТУЛДУ','status-wait');
+  toast('GPS токтотулду');
+};
+
+/* ========== КАРТА ========== */
+document.querySelectorAll('.map-tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.map-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    if(currentPos) updateMap(currentPos.lat, currentPos.lng);
+  };
+});
+
+$('openGoogle').onclick = () => {
+  if(!currentPos){ toast('Алгач GPS баштоо керек','err'); return; }
+  window.open(`https://www.google.com/maps?q=${currentPos.lat},${currentPos.lng}`,'_blank');
+};
+$('open2gis').onclick = () => {
+  if(!currentPos){ toast('Алгач GPS баштоо керек','err'); return; }
+  window.open(`https://2gis.kg/search/${currentPos.lat},${currentPos.lng}`,'_blank');
+};
+
+// Акыркы позицияны калыбына келтирүү
+const lastPos = loadLS('lastPos', null);
+if(lastPos){
+  currentPos = lastPos;
+  $('latOut').textContent = lastPos.lat.toFixed(6);
+  $('lngOut').textContent = lastPos.lng.toFixed(6);
+  $('accOut').textContent = '±' + Math.round(lastPos.acc) + ' м';
+  $('timeOut').textContent = new Date(lastPos.ts).toLocaleTimeString('ky-KG');
+  updateMap(lastPos.lat, lastPos.lng);
+}
+
+/* ========== ЧАКЫРУУ КОДУ ========== */
+function genCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const seg = () => Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+  return seg() + '-' + seg();
+}
+
+function setCode(code){
+  $('myCode').textContent = code;
+  saveLS('myCode', code);
+}
+
+let myCode = loadLS('myCode', null);
+if(!myCode){ myCode = genCode(); setCode(myCode); } else { setCode(myCode); }
+
+$('genCodeBtn').onclick = () => {
+  myCode = genCode();
+  setCode(myCode);
+  toast('Жаңы код түзүлдү','ok');
+};
+
+$('copyCodeBtn').onclick = async () => {
+  try{
+    await navigator.clipboard.writeText(myCode);
+    toast('Код көчүрүлдү ✓','ok');
+  }catch(e){
+    toast('Көчүрүү мүмкүн эмес','err');
+  }
+};
+
+$('myCode').onclick = () => $('copyCodeBtn').click();
+
+/* ========== КОШУЛУУ (локалдык симуляция) ========== */
+// Firebase кошулганга чейин — колдонуучу киргизген кодду тизмеге кошот
+// (реалдуу бөлүшүү Firebase менен иштейт)
+let peers = loadLS('peers', []);
+
+function renderPeers(){
+  const list = $('peerList');
+  if(peers.length === 0){ list.innerHTML = ''; return; }
+  list.innerHTML = peers.map((p,i)=>`
+    <div class="peer-card">
+      <div class="peer-name">
+        <span>👤 ${escapeHtml(p.code)}</span>
+        <small>${p.ts ? new Date(p.ts).toLocaleTimeString('ky-KG') : ''}</small>
+      </div>
+      <div class="hint">Кошулган код • GPS алмашуу Firebase кошулганда иштейт</div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+$('joinBtn').onclick = () => {
+  const code = $('peerCode').value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)){
+    toast('Код форматы туура эмес (A1B2-C3D4)','err'); return;
+  }
+  if(code === myCode){ toast('Бул сиздин өз кодуңуз','err'); return; }
+  if(peers.some(p=>p.code === code)){ toast('Бул код мурун кошулган','err'); return; }
+  peers.push({code, ts: Date.now()});
+  saveLS('peers', peers);
+  renderPeers();
+  $('peerCode').value = '';
+  toast('Код кошулду ✓ (Firebase керек)','ok');
+};
+
+renderPeers();
+
+/* ========== БАШТАПКЫ АБАЛ ========== */
+window.addEventListener('load', ()=>{
+  if(!profile.name){ toast('Алгач профилиңизди толуктаңыз'); }
+});
+</script>
+</body>
+</html>
